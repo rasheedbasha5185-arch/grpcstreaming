@@ -1,0 +1,73 @@
+syntax = "proto3";
+package streamingdemo;
+
+option java_multiple_files = true;
+option java_package = "com.grpc.streamingdemo";
+option java_outer_classname = "StreamingProto";
+
+service ServerStreamingService {
+  rpc StreamOrderStatus(OrderRequest) returns (stream OrderStatus);
+  rpc StreamStockPrices(StockRequest) returns (stream StockPrice);
+  rpc StreamWeatherAlerts(WeatherRequest) returns (stream WeatherAlert);
+  rpc StreamMatchScores(MatchRequest) returns (stream MatchScore);
+  rpc StreamSystemHealth(HealthRequest) returns (stream HealthMetric);
+}
+
+service ClientStreamingService {
+  rpc UploadFile(stream FileChunk) returns (FileUploadStatus);
+  rpc SensorData(stream SensorReading) returns (SensorSummary);
+  rpc BatchTransactions(stream Transaction) returns (TransactionSummary);
+  rpc UploadLogs(stream LogEntry) returns (LogIngestStatus);
+  rpc UploadVideoFrames(stream VideoFrame) returns (VideoUploadStatus);
+}
+
+service BidiStreamingService {
+  rpc Chat(stream ChatMessage) returns (stream ChatMessage);
+  rpc GameStream(stream GameAction) returns (stream GameState);
+  rpc TradeStream(stream TradeOrder) returns (stream TradeAck);
+  rpc LiveInference(stream AudioFrame) returns (stream Transcription);
+  rpc CollaborativeEdits(stream EditOperation) returns (stream EditOperation);
+}
+
+message OrderRequest { string orderId = 1; }
+message OrderStatus { string orderId = 1; string status = 2; int64 timestamp = 3; }
+
+message StockRequest { string symbol = 1; }
+message StockPrice { string symbol = 1; double price = 2; int64 timestamp = 3; }
+
+message WeatherRequest { string region = 1; }
+message WeatherAlert { string region = 1; string alert = 2; int64 timestamp = 3; }
+
+message MatchRequest { string matchId = 1; }
+message MatchScore { string matchId = 1; string commentary = 2; int32 home = 3; int32 away = 4; int64 timestamp = 5; }
+
+message HealthRequest { string component = 1; }
+message HealthMetric { string component = 1; double cpu = 2; double memory = 3; int64 timestamp = 4; }
+
+message FileChunk { bytes data = 1; int32 seq = 2; }
+message FileUploadStatus { string message = 1; int32 size = 2; }
+
+message SensorReading { double temperature = 1; int64 timestamp = 2; }
+message SensorSummary { double averageTemperature = 1; int32 totalReadings = 2; }
+
+message Transaction { string id = 1; double amount = 2; }
+message TransactionSummary { int32 total = 1; double sum = 2; }
+
+message LogEntry { string level = 1; string message = 2; int64 timestamp = 3; }
+message LogIngestStatus { string message = 1; int32 entries = 2; }
+
+message VideoFrame { bytes data = 1; int32 frameNumber = 2; }
+message VideoUploadStatus { string message = 1; int32 frames = 2; }
+
+message ChatMessage { string sender = 1; string message = 2; int64 timestamp = 3; }
+
+message GameAction { string playerId = 1; string action = 2; int64 seq = 3; }
+message GameState { string state = 1; int64 timestamp = 2; }
+
+message TradeOrder { string orderId = 1; string symbol = 2; int32 qty = 3; double price = 4; }
+message TradeAck { string orderId = 1; string status = 2; }
+
+message AudioFrame { bytes data = 1; int32 seq = 2; }
+message Transcription { string text = 1; int32 partial = 2; }
+
+message EditOperation { string userId = 1; string change = 2; int64 timestamp = 3; }
